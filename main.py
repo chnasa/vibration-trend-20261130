@@ -41,6 +41,9 @@ def f(t,v):
    m=D(Y[:K]);M=D(Y[K:]);return sum(abs(y-m)for y in Y[:K])+sum(abs(y-M)for y in Y[K:])
   k1=min(range(6,n-1),key=C)
   if C(k1)<=.5*C(k):k=k1
+  elif 3<=abs(k1-k)<=15:
+   z1=D(Y[k1:])-B;iu=k1*u
+   if 0<iu<len(H)-2 and H[iu]-H[iu-1]>=max(.35*z1,3*R) and H[iu+1]>B+.1*z1 and H[iu+2]>B+.1*z1:k=k1
   P=D(Y[max(0,k-8):k])-B
   if n-k<=5 and P<=.5*R and T[-1]-(T[k-1]+T[k])/2<7:return[a,None]
   if n-k<7 and T[-1]-T[k]<7 and P<=.5*R:return[a,None]
@@ -69,4 +72,4 @@ def f(t,v):
 I=os.getenv("MAKEFUN_INPUT_DIR","/input");O=os.getenv("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,exist_ok=1)
 for x in os.listdir(I):
  if".in"in x:
-  r=f(*load(open(I+"/"+x)).values());open(O+"/"+x[:-3]+".out","w").write(dumps({"label":r[0],"onset_time":r[1]})+"\n")
+  d=load(open(I+"/"+x));r=f(d["timestamps"],d["values"]);open(O+"/"+x[:-3]+".out","w").write(dumps({"label":r[0],"onset_time":r[1]})+"\n")
