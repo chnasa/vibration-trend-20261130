@@ -37,6 +37,7 @@ def f(t,v):
  if r[0]=="no_change" and F>-1e9:
   q=A(-1e9)
   if q[0]not in("no_change",a) and(abs(D(V[-6:])-D(V[:6]))>.35 or OL<=.2*(t[-1]-t[0])):r=q
+  elif q[0]==s and max(V)-D(V[:6])>.35 and abs(D(V[-6:])-D(V[:6]))<=.35 and max(V)-D(V[:6])>D(V[:6])-D(l[:6]):r=q
  return r
 I=os.getenv("MAKEFUN_INPUT_DIR","/input");O=os.getenv("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,exist_ok=1)
 for x in os.listdir(I):
