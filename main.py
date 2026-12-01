@@ -1,7 +1,32 @@
+"""Vibration trend classification (v7.1, dokumentasi saja; logika = v7).
+
+Algoritma, ringkas: nilai diubah ke log agar rasio jadi selisih; celah log
+terbesar memisahkan lantai bawah/atas (floor F) bila celah >= 0.4, ekor atas
+>= 15 titik dan >= 25% data. Di atas lantai, change-point dicari dengan
+median jendela (baseline 6 titik pertama, ambang robust dari MAD selisih)
+plus penyempurnaan lompatan resolusi penuh; n > 300 di-binning ke 300 titik
+lalu onset disempurnakan ke resolusi penuh. Lonjakan sementara yang kembali
+ke baseline -> spike_recovery; kenaikan bertahan -> step_stable; kenaikan
+bertahap tanpa lompatan -> sustained_rise; tanpa perubahan -> no_change;
+terlalu sedikit titik -> insufficient_data. Input valid: values positif
+hingga (RULES.txt); onset_time = titik tengah dua timestamp di sekitar
+lompatan. Hanya komentar/docstring yang ditambah di v7.1, tanpa ubahan logika.
+"""
 import math,os
 from json import*
 from statistics import median as D
 a="insufficient_data";s="spike_recovery"
+# Bagian kunci (komentar saja, tanpa ubahan logika):
+# 1. Floor: celah log terbesar -> F memisahkan lantai bawah/atas; OL = overlap
+#    rentang waktu kedua lantai, dipakai gerbang fallback tanpa-floor.
+# 2. A(F): deteksi spike 8 titik ke depan dulu, lalu change-point L1 (median
+#    kiri/kanan, disempurnakan C = jumlah |deviasi median|), lalu klasifikasi
+#    ekor: turun kembali -> spike_recovery, naik lanjut -> sustained_rise,
+#    lompatan tajam bertahan -> step_stable.
+# 3. Fallback: bila A(F) = no_change, coba A(-inf) dan terima hanya bila
+#    gerbang median/overlap lolos — mencegah spike disangka no_change.
+# 4. IO: baca tiap *.in di MAKEFUN_INPUT_DIR, tulis *.out berisi label +
+#    onset_time (kunci JSON eksplisit, urutan kunci input tidak berpengaruh).
 def f(t,v):
  V=[math.log(y)for y in v];l=sorted(V);g,b=max([(l[i+1]-l[i],i)for i in range(len(l)-1)]+[(0,-1)]);F=-1e9;OL=-1e9
  if g>=.4 and(c:=len(l)-b-1)>=15 and c>=.25*len(l):
