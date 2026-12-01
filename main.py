@@ -3,6 +3,7 @@ from json import*
 from statistics import median as D
 a="insufficient_data";s="spike_recovery";z="step_stable";y="no_change"
 def f(t,v):
+ if not v:return[a,None]
  V=[math.log(y)for y in v];l=sorted(V);g,b=max([(l[i+1]-l[i],i)for i in range(len(l)-1)]or[(0,-1)]);F=OL=-1e9
  if g>=.4 and(c:=len(l)-b-1)>=15 and 4*c>=len(l):
   L=[x for x,y in zip(t,V) if y<=l[b]];H=[x for x,y in zip(t,V) if y>l[b]]
